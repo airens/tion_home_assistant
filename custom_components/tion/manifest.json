@@ -1,6 +1,12 @@
 {
   "domain": "tion",
   "name": "TION",
+  "categories": [
+    "climate.fans_ventilation"
+  ],
+  "connectivity": [
+    "cloud"
+  ],
   "codeowners": [
     "@RealLord"
   ],
