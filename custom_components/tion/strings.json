@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TION",
+        "description": "Sign in with your TION account or paste a refresh token. For password login a one-time helper is required, see the documentation."
+      },
+      "refresh_token": {
+        "title": "TION refresh token",
+        "description": "Paste a refresh token. It is renewed automatically, so this is the most reliable way to connect.",
+        "data": {
+          "refresh_token": "Refresh token"
+        }
+      },
+      "email": {
+        "title": "TION sign in",
+        "description": "Run `sudo python3 tools/tion_login.py` on a computer, open https://localhost/, solve the captcha and copy the token. Then enter your email, password and that token here.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "captcha_token": "Captcha token"
+        }
+      },
+      "confirmation_code": {
+        "title": "Confirmation code",
+        "description": "Enter the code sent to your email.",
+        "data": {
+          "confirmation_code": "Confirmation code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "TION session expired",
+        "description": "Paste a new refresh token.",
+        "data": {
+          "refresh_token": "Refresh token"
+        }
+      },
+      "reconfigure": {
+        "title": "Update TION token",
+        "description": "Paste a new refresh token for this account.",
+        "data": {
+          "refresh_token": "Refresh token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid credentials.",
+      "invalid_captcha": "Captcha token is invalid or expired.",
+      "invalid_code": "Confirmation code is invalid.",
+      "cannot_connect": "Cannot connect to the TION cloud."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Token updated."
+    }
+  }
+}

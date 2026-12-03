@@ -1,13 +1,16 @@
 {
   "domain": "tion",
-  "name": "Tion",
-  "documentation": "https://github.com/reallord/tion_home_assistant",
-  "requirements": ["tion>=1.28"],
-  "issue_tracker": "https://github.com/reallord/tion_home_assistant/issues",
-  "dependencies": [],
-  "codeowners": ["Valeriy Chistyakov vs Dmitry Durandin"],
-  "iot_class": "cloud_polling",
-  "integration_type": "device",
-  "quality_scale": "silver",
-  "version": "1.0.9"
+  "name": "TION",
+  "codeowners": [
+    "@RealLord"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/RealLord/tion_home_assistant",
+  "integration_type": "hub",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/RealLord/tion_home_assistant/issues",
+  "requirements": [
+    "protobuf>=4.25"
+  ],
+  "version": "2.1.0"
 }

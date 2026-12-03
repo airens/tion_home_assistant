@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TION",
+        "description": "Choose how to sign in."
+      },
+      "refresh_token": {
+        "title": "TION refresh token",
+        "description": "Paste the refresh token obtained from the TION app. It is renewed automatically and does not require a captcha.",
+        "data": {
+          "refresh_token": "Refresh token"
+        }
+      },
+      "email": {
+        "title": "TION sign in",
+        "description": "Enter your TION account. A captcha token is required: open the captcha page, solve it and paste the token.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "captcha_token": "Captcha token"
+        }
+      },
+      "confirmation_code": {
+        "title": "Confirmation code",
+        "description": "Enter the code sent to your email.",
+        "data": {
+          "confirmation_code": "Confirmation code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "TION session expired",
+        "description": "Paste a new refresh token.",
+        "data": {
+          "refresh_token": "Refresh token"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid credentials.",
+      "invalid_captcha": "Captcha token is invalid or expired.",
+      "invalid_code": "Confirmation code is invalid.",
+      "cannot_connect": "Cannot connect to the TION cloud."
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  }
+}

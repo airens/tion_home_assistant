@@ -1,73 +1,68 @@
+"""The TION integration."""
+from __future__ import annotations
+
 import logging
-import voluptuous as vol
-import homeassistant.helpers.config_validation as cv
-from datetime import timedelta
-from homeassistant.const import CONF_USERNAME, CONF_PASSWORD, CONF_SCAN_INTERVAL, CONF_FILE_PATH
-from homeassistant.helpers import discovery
 
-DOMAIN = 'tion'
-TION_API = "data_tion"
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-# Units of measurment
-CO2_PPM = "ppm"
-HUM_PERCENT = "%"
-
-# Device types
-MAGICAIR_DEVICE = "magicair"
-BREEZER_DEVICE = "breezer"
-
+from .api import TionApi, Tokens
+from .const import CONF_REFRESH_TOKEN, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .coordinator import TionCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
-DEFAULT_SCAN_INTERVAL = timedelta(minutes=1)
-DEFAULT_AUTH_FNAME = "tion_auth"
+PLATFORMS: list[Platform] = [Platform.CLIMATE, Platform.SENSOR]
 
-CONFIG_SCHEMA = vol.Schema(
-    {
-        DOMAIN: vol.Schema(
-            {
-                vol.Required(CONF_USERNAME): cv.string,
-                vol.Required(CONF_PASSWORD): cv.string,
-                vol.Optional(CONF_SCAN_INTERVAL, default=DEFAULT_SCAN_INTERVAL): cv.time_period,
-                vol.Optional(CONF_FILE_PATH, default=DEFAULT_AUTH_FNAME): cv.string,
-            }
-        )
-    },
-    extra=vol.ALLOW_EXTRA,
-)
+DATA_API = "api"
+DATA_COORDINATOR = "coordinator"
+DATA_OPTIONS = "options"
 
 
-def setup(hass, config):
-    """Set up Tion Component."""
-    from tion import TionApi, Breezer, MagicAir
-    auth_fname = hass.config.path("tion_auth") if config[DOMAIN][CONF_FILE_PATH] == DEFAULT_AUTH_FNAME else config[DOMAIN][CONF_FILE_PATH]
-    api = TionApi(
-        config[DOMAIN][CONF_USERNAME],
-        config[DOMAIN][CONF_PASSWORD],
-        min_update_interval_sec=(config[DOMAIN][CONF_SCAN_INTERVAL]).seconds,
-        auth_fname=auth_fname
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up TION from a config entry."""
+    session = async_get_clientsession(hass)
+    tokens = Tokens(
+        access_token=entry.data["access_token"],
+        refresh_token=entry.data[CONF_REFRESH_TOKEN],
+        renew_session_token=entry.data.get("renew_session_token", ""),
     )
-    assert api.authorization, "Couldn't get authorisation data!"
-    _LOGGER.info(f"Api initialized with authorization {api.authorization}")
-    hass.data[TION_API] = api
-    discovery_info = {}
-    for device in api.get_devices():
-        if device.valid:
-            device_type = BREEZER_DEVICE if type(device) == Breezer else (MAGICAIR_DEVICE if type(device) == MagicAir else None)
-            if device_type:
-                if "sensor" not in discovery_info:
-                    discovery_info["sensor"] = []
-                discovery_info["sensor"].append({"type": device_type, "guid": device.guid})
-                if device_type == BREEZER_DEVICE:
-                    if "climate" not in discovery_info:
-                        discovery_info["climate"] = []
-                    discovery_info["climate"].append({"type": device_type, "guid": device.guid})
-            else:
-                _LOGGER.info(f"Unused device {device}")
-        else:
-            _LOGGER.info(f"Skipped device {device}, because of 'valid' property")
-    for device_type, devices in discovery_info.items():
-        discovery.load_platform(hass, device_type, DOMAIN, devices, config)
-        _LOGGER.info(f"Found {len(devices)} {device_type} devices")
-    # Return boolean to indicate that initialization was successful.
+
+    def _store_tokens(new_tokens: Tokens) -> None:
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, **new_tokens.as_dict()}
+        )
+
+    api = TionApi(session, tokens, on_tokens=_store_tokens)
+    coordinator = TionCoordinator(
+        hass, api, entry.options.get("scan_interval", DEFAULT_SCAN_INTERVAL)
+    )
+    await coordinator.async_config_entry_first_refresh()
+
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
+        DATA_API: api,
+        DATA_COORDINATOR: coordinator,
+        DATA_OPTIONS: dict(entry.options),
+    }
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Unload a config entry."""
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unload_ok:
+        data = hass.data[DOMAIN].pop(entry.entry_id)
+        await data[DATA_API].close()
+    return unload_ok
+
+
+async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload the entry only when options change, not when tokens rotate."""
+    stored = hass.data.get(DOMAIN, {}).get(entry.entry_id, {})
+    if stored.get(DATA_OPTIONS) == dict(entry.options):
+        return
+    await hass.config_entries.async_reload(entry.entry_id)

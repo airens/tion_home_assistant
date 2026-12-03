@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "TION",
+        "description": "Войдите в аккаунт TION или вставьте refresh-токен. Для входа по паролю нужен разовый помощник — см. документацию."
+      },
+      "refresh_token": {
+        "title": "Refresh-токен TION",
+        "description": "Вставьте refresh-токен. Он продлевается автоматически, это самый надёжный способ подключения.",
+        "data": {
+          "refresh_token": "Refresh-токен"
+        }
+      },
+      "email": {
+        "title": "Вход в TION",
+        "description": "Запустите `sudo python3 tools/tion_login.py` на компьютере, откройте https://localhost/, пройдите капчу и скопируйте токен. Затем введите email, пароль и этот токен.",
+        "data": {
+          "email": "Эл. почта",
+          "password": "Пароль",
+          "captcha_token": "Токен капчи"
+        }
+      },
+      "confirmation_code": {
+        "title": "Код подтверждения",
+        "description": "Введите код из письма.",
+        "data": {
+          "confirmation_code": "Код подтверждения"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Сессия TION истекла",
+        "description": "Вставьте новый refresh-токен.",
+        "data": {
+          "refresh_token": "Refresh-токен"
+        }
+      },
+      "reconfigure": {
+        "title": "Обновление токена TION",
+        "description": "Вставьте новый refresh-токен для этого аккаунта.",
+        "data": {
+          "refresh_token": "Refresh-токен"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Неверные учётные данные.",
+      "invalid_captcha": "Токен капчи неверен или истёк.",
+      "invalid_code": "Неверный код подтверждения.",
+      "cannot_connect": "Нет связи с облаком TION."
+    },
+    "abort": {
+      "already_configured": "Этот аккаунт уже добавлен.",
+      "reauth_successful": "Повторная авторизация выполнена.",
+      "reconfigure_successful": "Токен обновлён."
+    }
+  }
+}
