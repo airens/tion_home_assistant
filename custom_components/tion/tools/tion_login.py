@@ -53,28 +53,73 @@ CAPTCHA_HTML = """<!doctype html>
   body {{ font: 16px/1.5 -apple-system, sans-serif; margin: 28px; max-width: 640px; }}
   #captcha {{ margin: 16px 0; }}
   #status {{ color: #555; }}
+  #diag {{ color: #a33; font-size: 13px; white-space: pre-wrap; }}
 </style>
 </head>
 <body>
 <h1>Вход в TION</h1>
 <p>Пройдите проверку. Токен автоматически отправится в терминал, браузер можно закрыть.</p>
 <div id="captcha"></div>
-<p id="status">загрузка…</p>
-<script src="https://smartcaptcha.yandexcloud.net/captcha.js?render=onload" defer></script>
+<p id="status">загрузка капчи…</p>
+<p id="diag"></p>
 <script>
 const SITEKEY = "{sitekey}";
+let widgetId = null;
+let loaded = false;
+
+function status(text) {{
+  document.getElementById("status").textContent = text;
+}}
+function diag(text) {{
+  document.getElementById("diag").textContent = text;
+}}
+async function onToken(token) {{
+  status("готово, вернитесь в терминал");
+  try {{
+    await fetch("/token", {{ method: "POST", body: token }});
+  }} catch (err) {{
+    diag("Не удалось отправить токен: " + err);
+  }}
+}}
 function boot() {{
-  if (!window.smartCaptcha) {{ setTimeout(boot, 200); return; }}
-  window.smartCaptcha.render(document.getElementById("captcha"), {{
+  if (!window.smartCaptcha) return false;
+  if (widgetId !== null) return true;
+  loaded = true;
+  widgetId = window.smartCaptcha.render(document.getElementById("captcha"), {{
     sitekey: SITEKEY, hl: "ru", webview: true, invisible: true,
     hideShield: true, shieldPosition: "bottom-right",
-    callback: async (token) => {{
-      document.getElementById("status").textContent = "готово, вернитесь в терминал";
-      await fetch("/token", {{ method: "POST", body: token }});
-    }},
+    callback: onToken,
   }});
+  window.smartCaptcha.subscribe(widgetId, "token-expired", () => status("токен истёк, обновите страницу"));
+  status("пройдите проверку");
+  window.smartCaptcha.execute(widgetId);
+  return true;
 }}
-window.addEventListener("load", boot);
+function loadScript(src) {{
+  const script = document.createElement("script");
+  script.src = src;
+  script.onload = () => {{
+    if (boot()) return;
+    setTimeout(() => {{ if (!boot()) diag("Скрипт капчи загрузился, но виджет не создался."); }}, 500);
+  }};
+  script.onerror = () => diag("Не удалось загрузить " + src);
+  document.head.appendChild(script);
+}}
+function start() {{
+  loadScript("https://smartcaptcha.cloud.yandex.ru/captcha.js?render=onload");
+  let tries = 0;
+  const timer = setInterval(() => {{
+    tries += 1;
+    if (boot() || loaded) {{ clearInterval(timer); return; }}
+    if (tries === 10) {{
+      diag("Капча не загрузилась за 5 секунд. Проверьте блокировщик рекламы, DNS " +
+        "или откройте страницу в приватном окне. Запасной домен: smartcaptcha.yandexcloud.net");
+      loadScript("https://smartcaptcha.yandexcloud.net/captcha.js?render=onload");
+    }}
+    if (tries > 20) clearInterval(timer);
+  }}, 500);
+}}
+window.addEventListener("load", start);
 </script>
 </body>
 </html>
