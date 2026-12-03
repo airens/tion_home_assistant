@@ -3,7 +3,11 @@
     "step": {
       "user": {
         "title": "TION",
-        "description": "Sign in with your TION account or paste a refresh token. For password login a one-time helper is required, see the documentation."
+        "description": "Sign in with your TION account or paste a refresh token. For password login a one-time helper is required, see the documentation.",
+        "menu_options": {
+          "refresh_token": "Refresh token",
+          "email": "Email and password"
+        }
       },
       "refresh_token": {
         "title": "TION refresh token",

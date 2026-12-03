@@ -3,7 +3,11 @@
     "step": {
       "user": {
         "title": "TION",
-        "description": "Войдите в аккаунт TION или вставьте refresh-токен. Для входа по паролю нужен разовый помощник — см. документацию."
+        "description": "Войдите в аккаунт TION или вставьте refresh-токен. Для входа по паролю нужен разовый помощник — см. документацию.",
+        "menu_options": {
+          "refresh_token": "Refresh-токен",
+          "email": "Email и пароль"
+        }
       },
       "refresh_token": {
         "title": "Refresh-токен TION",
