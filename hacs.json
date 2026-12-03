@@ -1,7 +1,6 @@
-  
- {
-  "name": "Tion",
+{
+  "name": "TION",
   "country": "RU",
   "render_readme": true,
-  "domains": ["climate", "sensor"]
- }
+  "homeassistant": "2024.12.0"
+}
