@@ -4,13 +4,13 @@
   "categories": [
     "climate.fans_ventilation"
   ],
-  "connectivity": [
-    "cloud"
-  ],
   "codeowners": [
     "@RealLord"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "documentation": "https://github.com/RealLord/tion_home_assistant",
   "integration_type": "hub",
   "iot_class": "cloud_push",
